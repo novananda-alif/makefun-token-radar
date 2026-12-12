@@ -197,13 +197,20 @@ function farmSteps(s: Scored): string[] {
   ];
 }
 
+// --name <value> or --name=<value> out of the arguments, or the fallback.
+// The grader passes directories (--input /input --output /output), the
+// starter accepts a snapshot file too, so both shapes are handled here.
+function arg(name: string, fallback: string): string {
+  const at = process.argv.indexOf(`--${name}`);
+  if (at >= 0 && at + 1 < process.argv.length) return process.argv[at + 1];
+  const withEquals = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return withEquals === undefined ? fallback : withEquals.slice(name.length + 3);
+}
+
 function loadSnapshot(repoDir: string): Snapshot {
-  const argAt = process.argv.indexOf('--input');
-  const candidates = [
-    argAt >= 0 ? process.argv[argAt + 1] : '',
-    '/input/snapshot.json',
-    join(repoDir, 'snapshot.json'),
-  ].filter(Boolean);
+  const inputArg = arg('input', '/input');
+  const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
+  const candidates = [inputFile, '/input/snapshot.json', join(repoDir, 'snapshot.json')];
   for (const path of candidates) {
     if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8')) as Snapshot;
   }
@@ -212,7 +219,7 @@ function loadSnapshot(repoDir: string): Snapshot {
 
 function main(): void {
   const repoDir = dirname(fileURLToPath(import.meta.url));
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  const outDir = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
   const snap = loadSnapshot(repoDir);
   const watch = new Set(snap.watchlist);
 
@@ -286,8 +293,15 @@ function main(): void {
   };
   const dataJs = 'window.RADAR_META=' + JSON.stringify(meta) + ';\n' +
     'window.RADAR_ROWS=' + JSON.stringify(compact) + ';\n';
-  writeFileSync(join(outDir, 'dashboard', 'data.js'), dataJs);
-  writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, { text_max_bytes: 65536 }));
+  // Starter layout: data.js at the output root, beside the dashboard/
+  // directory; the page reads it as ../data.js. Keeping generated data out
+  // of dashboard/ leaves the dossier text budget for the page's own source.
+  writeFileSync(join(outDir, 'data.js'), dataJs);
+  writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, {
+    text_max_bytes: 65536,
+    screenshots: { max: 4, max_bytes: 524288 },
+    dashboard: { max_files: 400, max_bytes: 4194304 },
+  }));
   console.log(`board: ${rows.length} rows, watchlist ${board.watchlist_covered}/${snap.watchlist.length}, top ${rows[0].name} ${money(rows[0].implied_value_usd)}`);
 }
 
