@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-Token Radar — implied launch value board</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div>
+      <p class="kicker">TOKEN LAUNCH RADAR · SNAPSHOT <span id="asof">—</span></p>
+      <h1>Pre-Token Radar</h1>
+      <p class="sub">Every protocol that records <em>no token</em> — and is not a wrapped, staked or bridged
+      product of one that trades — ranked by what a launch would be worth today.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="method">
+    <strong>Implied value</strong> = TVL × category multiple × 7-day momentum × chain breadth ×
+    years-with-no-token maturity. Snapshot figures only; no hardcoded names.
+    The house watchlist (≥$50M) is a floor, not a ceiling — this board ranks the whole clean field.
+  </div>
+</header>
+
+<section class="controls" aria-label="Board controls">
+  <label class="search">Search
+    <input id="q" type="search" placeholder="protocol, slug, chain…">
+  </label>
+  <label>Category
+    <select id="cat"><option value="">All categories</option></select>
+  </label>
+  <label>Chain
+    <select id="chain"><option value="">All chains</option></select>
+  </label>
+  <label>Sort
+    <select id="sort">
+      <option value="rank">Rank (implied value)</option>
+      <option value="tvl">TVL</option>
+      <option value="value">Implied value</option>
+      <option value="growth">7-day growth</option>
+      <option value="readiness">Readiness</option>
+    </select>
+  </label>
+  <button id="watchBtn" type="button" aria-pressed="false">Watchlist only</button>
+  <span id="count" class="count"></span>
+</section>
+
+<main class="layout">
+  <section class="board" aria-label="Ranked board">
+    <table>
+      <thead><tr>
+        <th data-k="rank">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+        <th data-k="tvl" class="num">TVL</th><th data-k="growth" class="num">7d</th>
+        <th data-k="value" class="num">Implied value</th><th class="num">×TVL</th>
+        <th data-k="readiness" class="num">Ready</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>No protocol matches those filters. Clear the search or pick another category.</p>
+  </section>
+
+  <aside class="detail" id="detail" aria-label="Protocol detail">
+    <p class="detail-hint">Select a protocol to see its value build-up and farm plan.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>“Records no token” is DefiLlama's record, not proof none exists. Implied value is this board's
+  model claim, not a prediction that a token will launch. Farm plans are research starting points —
+  verify contracts, audits and eligibility yourself before depositing.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
