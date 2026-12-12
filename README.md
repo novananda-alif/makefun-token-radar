@@ -1,0 +1,2 @@
+# Pre-Token Radar — every clean no-token protocol, ranked by implied launch value
+[![make.fun](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01) [![rank](https://make.fun/badge/token-radar-01/novananda-alif/makefun-token-radar/rank.svg)](https://make.fun/bounty/token-radar-01) [![reward](https://make.fun/badge/token-radar-01/novananda-alif/makefun-token-radar/reward.svg)](https://make.fun/bounty/token-radar-01)
